@@ -5,7 +5,7 @@ use xenofrost::core::input_manager::{InputManager, KeyCode};
 use xenofrost::core::math::bounding2d::Polygon2d;
 use xenofrost::core::render_engine::buffer::{Buffer, VecBuffer};
 use xenofrost::core::render_engine::gui::widgets::gui_rect::GuiRect;
-use xenofrost::core::render_engine::gui::{GuiManager, GuiRenderer, GuiValue};
+use xenofrost::core::render_engine::gui::{GuiLayoutAttributes, GuiManager, GuiPositionMode, GuiRenderer};
 use xenofrost::core::render_engine::gui::font_renderer::{CharacterInstance, DefaultFonts, FontSpecification, SdfCharacterInstance, construct_sdf_string_instance_data, construct_string_instance_data, create_bitmap_font_pipeline, create_font_ratio_bind_group_layout, create_sdf_aemrange_bind_group_layout, create_sdf_font_pipeline, get_font_from_defaults, get_font_ratio, get_sdf_aem_distance_bind_group};
 use xenofrost::core::render_engine::mesh::{Mesh, create_atlas_quad_mesh};
 use xenofrost::core::render_engine::pipeline::{InstanceAtlas, InstanceDebugLine, create_aspect_ratio_bind_group_layout, create_atlas_pipeline2d, create_color_bind_group_layout, create_debug_lines_pipeline2d};
@@ -245,17 +245,37 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
 
     let mut gui_manager = GuiManager::new();
     gui_manager.add_gui(Box::new(GuiRect::new(
-        GuiValue::Pixels(50.0), 
-        GuiValue::Pixels(100.0), 
-        GuiValue::Pixels(40.0),
-        GuiValue::Pixels(10.0),
+        GuiLayoutAttributes {
+            position_mode: GuiPositionMode::Anchored { 
+                anchor_left: 0.0,
+                anchor_top: 0.0,
+                anchor_right: 0.0,
+                anchor_bottom: 0.0,
+                anchor_offset_left: 50.0,
+                anchor_offset_top: 100.0,
+                anchor_offset_right: 90.0,
+                anchor_offset_bottom: 110.0
+            },
+            min_size: Vec2::splat(10.0),
+            max_size: Vec2::splat(500.0)
+        },
         Vec3::new(1.0, 0.0, 0.0)
     )));
     gui_manager.add_gui(Box::new(GuiRect::new(
-        GuiValue::Percent(50.0), 
-        GuiValue::Percent(50.0), 
-        GuiValue::Percent(20.0),
-        GuiValue::Percent(10.0),
+        GuiLayoutAttributes {
+            position_mode: GuiPositionMode::Anchored {
+                anchor_left: 0.5,
+                anchor_top: 0.5,
+                anchor_right: 0.7,
+                anchor_bottom: 0.6,
+                anchor_offset_left: 0.0,
+                anchor_offset_top: 0.0,
+                anchor_offset_right: 0.0,
+                anchor_offset_bottom: 0.0
+            },
+            min_size: Vec2::splat(10.0),
+            max_size: Vec2::splat(f32::MAX)
+        },
         Vec3::new(0.0, 1.0, 0.0)
     )));
 
