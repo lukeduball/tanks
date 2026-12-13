@@ -16,7 +16,7 @@ use xenofrost::core::render_engine::wgpu::BufferUsages;
 use xenofrost::core::render_engine::{DrawMesh, bytemuck, wgpu};
 use xenofrost::core::render_engine::{RenderEngine, create_command_encoder};
 use xenofrost::core::math::{IVec2, Mat4, Quat, Transform2d, Vec2, Vec2Swizzles, Vec3, Vec3Swizzles};
-use xenofrost::core::utilities::WorldVec;
+use xenofrost::core::utilities::HandleVec;
 use xenofrost::core::world::{Animation2d, AnimationFrame2d, AnimationObject2d};
 use xenofrost::core::world::camera::{Camera2d, CameraProjection, OrthographicProjection};
 use xenofrost::include_bytes_from_project_path;
@@ -42,10 +42,10 @@ const BULLET_COLLISION_POINTS: &[Vec2] = &[Vec2::new(-1.0*BULLET_WIDTH/2.0, 1.0*
 struct TanksWorldData {
     camera: Camera2d,
     player_tank: Option<Tank>,
-    enemy_tanks: WorldVec<Tank>,
+    enemy_tanks: HandleVec<Tank>,
     explosion_animation: Rc<Animation2d>,
-    animation_list: WorldVec<AnimationObject2d>,
-    bullets: WorldVec<Bullet>,
+    animation_list: HandleVec<AnimationObject2d>,
+    bullets: HandleVec<Bullet>,
     world_borders: Vec<Polygon2d>,
     window_size: IVec2,
     gui_manager: GuiManager
@@ -234,7 +234,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
 
     let green_color = Vec3::new(0.0, 1.0, 0.0);
 
-    let mut enemy_tanks = WorldVec::<Tank>::new();
+    let mut enemy_tanks = HandleVec::<Tank>::new();
     enemy_tanks.push(Tank::new(
         Transform2d::new(Vec2::new(2.0, -2.0), 35.0, Vec2::splat(1.0)), 
         45.0
@@ -344,8 +344,8 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
         ), 
         enemy_tanks,
         explosion_animation: Rc::new(explosion_animation),
-        animation_list: WorldVec::new(), 
-        bullets: WorldVec::new(),
+        animation_list: HandleVec::new(), 
+        bullets: HandleVec::new(),
         world_borders: vec![
             Polygon2d::new(vec![Vec2::new(-8.5, 4.5), Vec2::new(-8.5, -4.5), Vec2::new(-8.0, -4.5), Vec2::new(-8.0, 4.5)], Vec2::splat(0.0), 0.0, green_color),
             Polygon2d::new(vec![Vec2::new(8.0, 4.5), Vec2::new(8.0, -4.5), Vec2::new(8.5, -4.5), Vec2::new(8.5, 4.5)], Vec2::splat(0.0), 0.0, green_color),
