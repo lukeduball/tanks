@@ -268,7 +268,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
         widget_type: Widget::Container,
     });
 
-    gui_manager.add_gui(GuiTree::new(red_rect));
+    gui_manager.gui_trees.create_tree(red_rect);
 
     let blue_rect = gui_manager.gui_context.nodes.insert(GuiNode {
         parent: None,
@@ -294,7 +294,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
         widget_type: Widget::Container,
     });
 
-    gui_manager.add_gui(GuiTree::new(blue_rect));
+    gui_manager.gui_trees.create_tree(blue_rect);
 
     let vbox_root = gui_manager.gui_context.nodes.insert(GuiNode {
         parent: None,
@@ -312,7 +312,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
             },
             child_layout: Some(ChildLayout::Stack { 
                 flex_direction: FlexDirection::Vertical, 
-                gap: 0.0 
+                gap: 10.0 
             }),
             min_size: Vec2::splat(10.0),
             max_size: Vec2::splat(f32::MAX),
@@ -369,7 +369,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
 
     gui_manager.gui_context.nodes.get_mut(vbox_root).unwrap().children.extend(vbox_children);
 
-    gui_manager.add_gui(GuiTree::new(vbox_root));
+    gui_manager.gui_trees.create_tree(vbox_root);
 
     let hbox_root = gui_manager.gui_context.nodes.insert(GuiNode {
         parent: None,
@@ -444,7 +444,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
 
     gui_manager.gui_context.nodes.get_mut(hbox_root).unwrap().children.extend(hbox_children);
 
-    gui_manager.add_gui(GuiTree::new(hbox_root));
+    gui_manager.gui_trees.create_tree(hbox_root);
 
     let tanks_world_data = TanksWorldData { 
         camera: Camera2d::new(
@@ -727,7 +727,7 @@ fn prepare(tanks_world_data: &mut TanksWorldData, tanks_render_data: &mut TanksR
     );
     
     prepare_atlas_objects(tanks_world_data, tanks_render_data, render_engine);
-    tanks_render_data.gui_renderer.prepare_gui_render_instances(&tanks_world_data.gui_manager, render_engine);
+    tanks_render_data.gui_renderer.prepare_gui_render_instances(&mut tanks_world_data.gui_manager.gui_trees, &tanks_world_data.gui_manager.gui_context, render_engine);
     prepare_debug_lines(tanks_world_data, tanks_render_data, render_engine);
 }
 
