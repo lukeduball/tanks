@@ -266,6 +266,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
             color: Vec3::new(1.0, 0.0, 0.0)
         },
         widget_type: Widget::Container,
+        measure_arrange_dirty: true
     });
 
     gui_manager.gui_trees.create_tree(red_rect);
@@ -292,6 +293,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
             color: Vec3::new(0.0, 1.0, 0.0)
         },
         widget_type: Widget::Container,
+        measure_arrange_dirty: true
     });
 
     gui_manager.gui_trees.create_tree(blue_rect);
@@ -321,21 +323,23 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
             color: Vec3::new(0.0, 0.0, 1.0)
         },
         widget_type: Widget::Container,
+        measure_arrange_dirty: true
     });
 
     let vbox_children = [gui_manager.gui_context.nodes.insert(GuiNode {
-                            parent: Some(vbox_root),
-                            children: Vec::new(),
-                            layout_attributes: GuiLayoutAttributes { 
-                                position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, padding: Default::default(), margin: Default::default() },
-                                child_layout: None,
-                                min_size: Vec2::splat(0.0),
-                                max_size: Vec2::splat(100.0),
-                            },
-                            style_attributes: GuiStyleAttributes {
-                                color: Vec3::new(1.0, 1.0, 0.0)
-                            },
-                            widget_type: Widget::Container,
+                                parent: Some(vbox_root),
+                                children: Vec::new(),
+                                layout_attributes: GuiLayoutAttributes { 
+                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, padding: Default::default(), margin: Default::default() },
+                                    child_layout: None,
+                                    min_size: Vec2::splat(0.0),
+                                    max_size: Vec2::splat(100.0),
+                                },
+                                style_attributes: GuiStyleAttributes {
+                                    color: Vec3::new(1.0, 1.0, 0.0)
+                                },
+                                widget_type: Widget::Container,
+                                measure_arrange_dirty: true
                             }),
                             gui_manager.gui_context.nodes.insert(GuiNode {
                                 parent: Some(vbox_root),
@@ -350,6 +354,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                     color: Vec3::new(0.0, 1.0, 1.0)
                                 },
                                 widget_type: Widget::Container,
+                                measure_arrange_dirty: true
                             }),
                             gui_manager.gui_context.nodes.insert(GuiNode {
                                 parent: Some(vbox_root),
@@ -364,6 +369,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                     color: Vec3::new(1.0, 0.0, 1.0)
                                 },
                                 widget_type: Widget::Container,
+                                measure_arrange_dirty: true
                             })
                         ];
 
@@ -396,21 +402,23 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
             color: Vec3::new(0.0, 0.0, 1.0)
         },
         widget_type: Widget::Container,
+        measure_arrange_dirty: true
     });
 
     let hbox_children = [gui_manager.gui_context.nodes.insert(GuiNode {
-                            parent: Some(hbox_root),
-                            children: Vec::new(),
-                            layout_attributes: GuiLayoutAttributes { 
-                                position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, padding: Default::default(), margin: Default::default() },
-                                child_layout: None,
-                                min_size: Vec2::splat(0.0),
-                                max_size: Vec2::splat(50.0),
-                            },
-                            style_attributes: GuiStyleAttributes {
-                                color: Vec3::new(1.0, 1.0, 0.0)
-                            },
-                            widget_type: Widget::Container,
+                                parent: Some(hbox_root),
+                                children: Vec::new(),
+                                layout_attributes: GuiLayoutAttributes { 
+                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, padding: Default::default(), margin: Default::default() },
+                                    child_layout: None,
+                                    min_size: Vec2::splat(0.0),
+                                    max_size: Vec2::splat(50.0),
+                                },
+                                style_attributes: GuiStyleAttributes {
+                                    color: Vec3::new(1.0, 1.0, 0.0)
+                                },
+                                widget_type: Widget::Container,
+                                measure_arrange_dirty: true
                             }),
                             gui_manager.gui_context.nodes.insert(GuiNode {
                                 parent: Some(hbox_root),
@@ -425,6 +433,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                     color: Vec3::new(0.0, 1.0, 1.0)
                                 },
                                 widget_type: Widget::Container,
+                                measure_arrange_dirty: true
                             }),
                             gui_manager.gui_context.nodes.insert(GuiNode {
                                 parent: Some(hbox_root),
@@ -439,6 +448,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                     color: Vec3::new(1.0, 0.0, 1.0)
                                 },
                                 widget_type: Widget::Container,
+                                measure_arrange_dirty: true
                             })
                         ];
 
