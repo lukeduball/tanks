@@ -737,7 +737,7 @@ fn prepare(tanks_world_data: &mut TanksWorldData, tanks_render_data: &mut TanksR
     );
     
     prepare_atlas_objects(tanks_world_data, tanks_render_data, render_engine);
-    tanks_render_data.gui_renderer.prepare_gui_render_instances(&mut tanks_world_data.gui_manager.gui_trees, &tanks_world_data.gui_manager.gui_context, render_engine);
+    tanks_render_data.gui_renderer.prepare_gui_render_instances(&mut tanks_world_data.gui_manager.gui_trees, &mut tanks_world_data.gui_manager.gui_context, render_engine);
     prepare_debug_lines(tanks_world_data, tanks_render_data, render_engine);
 }
 
