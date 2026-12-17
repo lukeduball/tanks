@@ -13,7 +13,7 @@ use xenofrost::core::render_engine::texture::{Texture, TextureAtlasUtil, Texture
 use xenofrost::core::render_engine::wgpu::BufferUsages;
 use xenofrost::core::render_engine::{DrawMesh, bytemuck, wgpu};
 use xenofrost::core::render_engine::{RenderEngine, create_command_encoder};
-use xenofrost::core::math::{IVec2, Mat4, Quat, Transform2d, Vec2, Vec2Swizzles, Vec3, Vec3Swizzles};
+use xenofrost::core::math::{IVec2, Mat4, Quat, Transform2d, Vec2, Vec2Swizzles, Vec3, Vec3Swizzles, Vec4};
 use xenofrost::core::utilities::HandleVec;
 use xenofrost::core::world::{Animation2d, AnimationFrame2d, AnimationObject2d};
 use xenofrost::core::world::camera::{Camera2d, CameraProjection, OrthographicProjection};
@@ -62,6 +62,8 @@ struct TanksRenderData {
     debug_line_instances: Vec<InstanceDebugLine>,
     aspect_ratio_buffer: Buffer,
     aspect_ratio_bind_group: wgpu::BindGroup,
+    screen_size_buffer: Buffer,
+    screen_size_bind_group: wgpu::BindGroup,
     font_ratio_buffer: Buffer,
     font_ratio_bind_group: wgpu::BindGroup,
     bitmap_font_pipeline: wgpu::RenderPipeline,
@@ -141,6 +143,21 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
     explosion_animation.add_animation_frame(AnimationFrame2d::new_from_seconds(0.75, tank_texture_atlas_util.get_texture_coords_from_atlas_coords(1, 4)));
     explosion_animation.add_animation_frame(AnimationFrame2d::new_from_seconds(0.75, tank_texture_atlas_util.get_texture_coords_from_atlas_coords(2, 4)));
 
+    let screen_size_bind_group_layout = create_aspect_ratio_bind_group_layout(&render_engine.device);
+    let screen_size_content = Vec4::new(render_engine.window_logical_width, render_engine.window_logical_height, 0.0, 0.0);
+    let screen_size_buffer = Buffer::create_buffer_during_init(&render_engine.device, String::from("Screen Space Buffer"), bytemuck::cast_slice(&screen_size_content.to_array()), wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST);
+    //TODO create my own bind group struct so no direct wgpu is required
+    let screen_size_bind_group = render_engine.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("Screen Space Bind Group"),
+            layout: &screen_size_bind_group_layout,
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: screen_size_buffer.as_entire_binding(),
+                }
+            ],
+        });
+    
     let aspect_ratio_bind_group_layout = create_aspect_ratio_bind_group_layout(&render_engine.device);
     let aspect_ratio_buffer = Buffer::create_buffer_during_init(&render_engine.device, String::from("Aspect Ratio Buffer"), bytemuck::bytes_of(&render_engine.aspect_ratio), wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST);
     //TODO create my own bind group struct so no direct wgpu is required
@@ -204,6 +221,8 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
         render_camera: RenderCamera::new(&render_engine.device, &camera_bind_group_layout, "Primary Camera"),
         atlas_instances: VecBuffer::new(&render_engine.device, "Render Tank Instances", wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST), 
         debug_line_instances: Vec::new(),
+        screen_size_buffer,
+        screen_size_bind_group,
         aspect_ratio_buffer,
         aspect_ratio_bind_group,
         font_ratio_buffer,
@@ -227,7 +246,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
             &open_sans_sdf_font_texture_atlas.view, 
             &open_sans_sdf_font_texture_atlas.sampler),
         open_sans_sdf_font_instances,
-        gui_renderer: GuiRenderer::new(&render_engine.device, &render_engine.config, &texture_bind_group_layout, &aspect_ratio_bind_group_layout)
+        gui_renderer: GuiRenderer::new(&render_engine.device, &render_engine.config, &screen_size_bind_group_layout, &texture_bind_group_layout)
     };
 
     let green_color = Vec3::new(0.0, 1.0, 0.0);
@@ -264,7 +283,10 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
             padding: Default::default()
         },
         style_attributes: GuiStyleAttributes {
-            color: Vec3::new(1.0, 0.0, 0.0)
+            fill_color: Vec4::new(1.0, 0.0, 0.0, 1.0),
+            border_color: Default::default(),
+            corner_radii: Default::default(),
+            border_width: Default::default(),
         },
         widget_type: Widget::Container,
         measure_arrange_dirty: true
@@ -292,7 +314,10 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
             padding: Default::default()
         },
         style_attributes: GuiStyleAttributes {
-            color: Vec3::new(0.0, 1.0, 0.0)
+            fill_color: Vec4::new(0.0, 1.0, 0.0, 1.0),
+            border_color: Default::default(),
+            corner_radii: Default::default(),
+            border_width: Default::default(),
         },
         widget_type: Widget::Container,
         measure_arrange_dirty: true
@@ -328,7 +353,10 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
             }
         },
         style_attributes: GuiStyleAttributes {
-            color: Vec3::new(0.0, 0.0, 1.0)
+            fill_color: Vec4::new(0.0, 0.0, 1.0, 1.0),
+            border_color: Default::default(),
+            corner_radii: Default::default(),
+            border_width: Default::default(),
         },
         widget_type: Widget::Container,
         measure_arrange_dirty: true
@@ -345,7 +373,10 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                     padding: Default::default()
                                 },
                                 style_attributes: GuiStyleAttributes {
-                                    color: Vec3::new(1.0, 1.0, 0.0)
+                                    fill_color: Vec4::new(1.0, 1.0, 0.0, 1.0),
+                                    border_color: Default::default(),
+                                    corner_radii: Default::default(),
+                                    border_width: Default::default(),
                                 },
                                 widget_type: Widget::Container,
                                 measure_arrange_dirty: true
@@ -361,7 +392,10 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                     padding: Default::default()
                                 },
                                 style_attributes: GuiStyleAttributes {
-                                    color: Vec3::new(0.0, 1.0, 1.0)
+                                    fill_color: Vec4::new(0.0, 1.0, 1.0, 1.0),
+                                    border_color: Default::default(),
+                                    corner_radii: Default::default(),
+                                    border_width: Default::default(),
                                 },
                                 widget_type: Widget::Container,
                                 measure_arrange_dirty: true
@@ -377,7 +411,10 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                     padding: Default::default()
                                 },
                                 style_attributes: GuiStyleAttributes {
-                                    color: Vec3::new(1.0, 0.0, 1.0)
+                                    fill_color: Vec4::new(1.0, 0.0, 1.0, 1.0),
+                                    border_color: Default::default(),
+                                    corner_radii: Default::default(),
+                                    border_width: Default::default(),
                                 },
                                 widget_type: Widget::Container,
                                 measure_arrange_dirty: true
@@ -411,7 +448,10 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
             padding: Default::default()
         },
         style_attributes: GuiStyleAttributes {
-            color: Vec3::new(0.0, 0.0, 1.0)
+            fill_color: Vec4::new(0.0, 0.0, 1.0, 1.0),
+            border_color: Default::default(),
+            corner_radii: Default::default(),
+            border_width: Default::default(),
         },
         widget_type: Widget::Container,
         measure_arrange_dirty: true
@@ -428,7 +468,10 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                     padding: Default::default()
                                 },
                                 style_attributes: GuiStyleAttributes {
-                                    color: Vec3::new(1.0, 1.0, 0.0)
+                                    fill_color: Vec4::new(1.0, 1.0, 0.0, 1.0),
+                                    border_color: Default::default(),
+                                    corner_radii: Default::default(),
+                                    border_width: Default::default(),
                                 },
                                 widget_type: Widget::Container,
                                 measure_arrange_dirty: true
@@ -444,7 +487,10 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                     padding: Default::default()
                                 },
                                 style_attributes: GuiStyleAttributes {
-                                    color: Vec3::new(0.0, 1.0, 1.0)
+                                    fill_color: Vec4::new(0.0, 1.0, 1.0, 1.0),
+                                    border_color: Default::default(),
+                                    corner_radii: Default::default(),
+                                    border_width: Default::default(),
                                 },
                                 widget_type: Widget::Container,
                                 measure_arrange_dirty: true
@@ -460,7 +506,10 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                     padding: Default::default()
                                 },
                                 style_attributes: GuiStyleAttributes {
-                                    color: Vec3::new(1.0, 0.0, 1.0)
+                                    fill_color: Vec4::new(1.0, 0.0, 1.0, 1.0),
+                                    border_color: Vec4::new(1.0, 1.0, 1.0, 1.0),
+                                    corner_radii: Vec4::new(10.0, 10.0, 10.0, 10.0),
+                                    border_width: 5.0,
                                 },
                                 widget_type: Widget::Container,
                                 measure_arrange_dirty: true
@@ -739,6 +788,9 @@ fn resize_event(tanks_world_data: &mut TanksWorldData, tanks_render_data: &mut T
     tanks_world_data.camera.update_aspect_ratio(render_engine.aspect_ratio);
     tanks_render_data.aspect_ratio_buffer.update_buffer_data(&render_engine.device, &render_engine.queue, bytemuck::bytes_of(&render_engine.aspect_ratio));
     
+    let screen_size_content = Vec4::new(render_engine.window_logical_width, render_engine.window_logical_height, 0.0, 0.0);
+    tanks_render_data.screen_size_buffer.update_buffer_data(&render_engine.device, &render_engine.queue, bytemuck::cast_slice(&screen_size_content.to_array()));
+
     let font_ratio = get_font_ratio(render_engine.window_width as f32);
     tanks_render_data.font_ratio_buffer.update_buffer_data(&render_engine.device, &render_engine.queue, bytemuck::bytes_of(&font_ratio));
 }
@@ -905,7 +957,7 @@ fn render(tanks_render_data: &TanksRenderData, render_engine: &RenderEngine) -> 
     render_debug_lines(tanks_render_data, &mut primary_render_pass);
     render_opensans_font(tanks_render_data, &mut primary_render_pass);
     render_opensans_sdf_font(tanks_render_data, &mut primary_render_pass);
-    tanks_render_data.gui_renderer.render(&mut primary_render_pass, &tanks_render_data.tanks_texture_atlas_bind_group, &tanks_render_data.aspect_ratio_bind_group);
+    tanks_render_data.gui_renderer.render(&mut primary_render_pass, &tanks_render_data.screen_size_bind_group, &tanks_render_data.tanks_texture_atlas_bind_group);
 
     drop(primary_render_pass);
     render_engine.render_frame_present(output, encoder);
