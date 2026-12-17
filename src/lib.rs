@@ -4,7 +4,7 @@ use xenofrost::core::app::App;
 use xenofrost::core::input_manager::{InputManager, KeyCode};
 use xenofrost::core::math::bounding2d::Polygon2d;
 use xenofrost::core::render_engine::buffer::{Buffer, VecBuffer};
-use xenofrost::core::render_engine::gui::{ChildLayout, FlexDirection, GuiAlign, GuiLayoutAttributes, GuiManager, GuiNode, GuiPositionMode, GuiRenderer, GuiStyleAttributes, GuiTree, Widget};
+use xenofrost::core::render_engine::gui::{ChildLayout, FlexDirection, GuiAlign, GuiEdges, GuiLayoutAttributes, GuiManager, GuiNode, GuiPositionMode, GuiRenderer, GuiStyleAttributes, Widget};
 use xenofrost::core::render_engine::gui::font_renderer::{CharacterInstance, DefaultFonts, FontSpecification, SdfCharacterInstance, construct_sdf_string_instance_data, construct_string_instance_data, create_bitmap_font_pipeline, create_font_ratio_bind_group_layout, create_sdf_aemrange_bind_group_layout, create_sdf_font_pipeline, get_font_from_defaults, get_font_ratio, get_sdf_aem_distance_bind_group};
 use xenofrost::core::render_engine::mesh::{Mesh, create_atlas_quad_mesh};
 use xenofrost::core::render_engine::pipeline::{InstanceAtlas, InstanceDebugLine, create_aspect_ratio_bind_group_layout, create_atlas_pipeline2d, create_color_bind_group_layout, create_debug_lines_pipeline2d};
@@ -260,7 +260,8 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
             },
             child_layout: None,
             min_size: Vec2::splat(10.0),
-            max_size: Vec2::splat(500.0)
+            max_size: Vec2::splat(500.0),
+            padding: Default::default()
         },
         style_attributes: GuiStyleAttributes {
             color: Vec3::new(1.0, 0.0, 0.0)
@@ -287,7 +288,8 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
             },
             child_layout: None,
             min_size: Vec2::splat(10.0),
-            max_size: Vec2::splat(f32::MAX)
+            max_size: Vec2::splat(f32::MAX),
+            padding: Default::default()
         },
         style_attributes: GuiStyleAttributes {
             color: Vec3::new(0.0, 1.0, 0.0)
@@ -318,6 +320,12 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
             }),
             min_size: Vec2::splat(10.0),
             max_size: Vec2::splat(f32::MAX),
+            padding: GuiEdges {
+                top: 10.0,
+                left: 5.0,
+                right: 20.0,
+                bottom: 15.0,
+            }
         },
         style_attributes: GuiStyleAttributes {
             color: Vec3::new(0.0, 0.0, 1.0)
@@ -330,10 +338,11 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                 parent: Some(vbox_root),
                                 children: Vec::new(),
                                 layout_attributes: GuiLayoutAttributes { 
-                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, padding: Default::default(), margin: Default::default() },
+                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, margin: GuiEdges { top: 5.0, left: 2.5, right: 2.5, bottom: 0.0 } },
                                     child_layout: None,
                                     min_size: Vec2::splat(0.0),
                                     max_size: Vec2::splat(100.0),
+                                    padding: Default::default()
                                 },
                                 style_attributes: GuiStyleAttributes {
                                     color: Vec3::new(1.0, 1.0, 0.0)
@@ -345,10 +354,11 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                 parent: Some(vbox_root),
                                 children: Vec::new(),
                                 layout_attributes: GuiLayoutAttributes { 
-                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, padding: Default::default(), margin: Default::default() },
+                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, margin: Default::default() },
                                     child_layout: None,
                                     min_size: Vec2::splat(0.0),
                                     max_size: Vec2::splat(100.0),
+                                    padding: Default::default()
                                 },
                                 style_attributes: GuiStyleAttributes {
                                     color: Vec3::new(0.0, 1.0, 1.0)
@@ -360,10 +370,11 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                 parent: Some(vbox_root),
                                 children: Vec::new(),
                                 layout_attributes: GuiLayoutAttributes { 
-                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, padding: Default::default(), margin: Default::default() },
+                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, margin: Default::default() },
                                     child_layout: None,
                                     min_size: Vec2::splat(0.0),
                                     max_size: Vec2::splat(100.0),
+                                    padding: Default::default()
                                 },
                                 style_attributes: GuiStyleAttributes {
                                     color: Vec3::new(1.0, 0.0, 1.0)
@@ -397,6 +408,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
             }),
             min_size: Vec2::splat(10.0),
             max_size: Vec2::splat(f32::MAX),
+            padding: Default::default()
         },
         style_attributes: GuiStyleAttributes {
             color: Vec3::new(0.0, 0.0, 1.0)
@@ -409,10 +421,11 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                 parent: Some(hbox_root),
                                 children: Vec::new(),
                                 layout_attributes: GuiLayoutAttributes { 
-                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, padding: Default::default(), margin: Default::default() },
+                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, margin: Default::default() },
                                     child_layout: None,
                                     min_size: Vec2::splat(0.0),
                                     max_size: Vec2::splat(50.0),
+                                    padding: Default::default()
                                 },
                                 style_attributes: GuiStyleAttributes {
                                     color: Vec3::new(1.0, 1.0, 0.0)
@@ -424,10 +437,11 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                 parent: Some(hbox_root),
                                 children: Vec::new(),
                                 layout_attributes: GuiLayoutAttributes { 
-                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, padding: Default::default(), margin: Default::default() },
+                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, margin: Default::default() },
                                     child_layout: None,
                                     min_size: Vec2::splat(0.0),
                                     max_size: Vec2::splat(50.0),
+                                    padding: Default::default()
                                 },
                                 style_attributes: GuiStyleAttributes {
                                     color: Vec3::new(0.0, 1.0, 1.0)
@@ -439,10 +453,11 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                 parent: Some(hbox_root),
                                 children: Vec::new(),
                                 layout_attributes: GuiLayoutAttributes { 
-                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, padding: Default::default(), margin: Default::default() },
+                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, margin: Default::default() },
                                     child_layout: None,
                                     min_size: Vec2::splat(0.0),
                                     max_size: Vec2::splat(50.0),
+                                    padding: Default::default()
                                 },
                                 style_attributes: GuiStyleAttributes {
                                     color: Vec3::new(1.0, 0.0, 1.0)
