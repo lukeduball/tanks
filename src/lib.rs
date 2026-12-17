@@ -338,7 +338,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                 parent: Some(vbox_root),
                                 children: Vec::new(),
                                 layout_attributes: GuiLayoutAttributes { 
-                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, margin: GuiEdges { top: 5.0, left: 2.5, right: 2.5, bottom: 0.0 } },
+                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Stretch, margin: GuiEdges { top: 5.0, left: 2.5, right: 2.5, bottom: 0.0 } },
                                     child_layout: None,
                                     min_size: Vec2::splat(0.0),
                                     max_size: Vec2::splat(100.0),
@@ -354,7 +354,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                 parent: Some(vbox_root),
                                 children: Vec::new(),
                                 layout_attributes: GuiLayoutAttributes { 
-                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, margin: Default::default() },
+                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Stretch, margin: Default::default() },
                                     child_layout: None,
                                     min_size: Vec2::splat(0.0),
                                     max_size: Vec2::splat(100.0),
@@ -370,7 +370,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                 parent: Some(vbox_root),
                                 children: Vec::new(),
                                 layout_attributes: GuiLayoutAttributes { 
-                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, margin: Default::default() },
+                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Stretch, margin: Default::default() },
                                     child_layout: None,
                                     min_size: Vec2::splat(0.0),
                                     max_size: Vec2::splat(100.0),
@@ -421,7 +421,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                 parent: Some(hbox_root),
                                 children: Vec::new(),
                                 layout_attributes: GuiLayoutAttributes { 
-                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, margin: Default::default() },
+                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Stretch, margin: Default::default() },
                                     child_layout: None,
                                     min_size: Vec2::splat(0.0),
                                     max_size: Vec2::splat(50.0),
@@ -437,7 +437,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                 parent: Some(hbox_root),
                                 children: Vec::new(),
                                 layout_attributes: GuiLayoutAttributes { 
-                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, margin: Default::default() },
+                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Stretch, margin: Default::default() },
                                     child_layout: None,
                                     min_size: Vec2::splat(0.0),
                                     max_size: Vec2::splat(50.0),
@@ -453,7 +453,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                 parent: Some(hbox_root),
                                 children: Vec::new(),
                                 layout_attributes: GuiLayoutAttributes { 
-                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Center, margin: Default::default() },
+                                    position_mode: GuiPositionMode::Flow { grow: 1.0, align_self: GuiAlign::Stretch, margin: Default::default() },
                                     child_layout: None,
                                     min_size: Vec2::splat(0.0),
                                     max_size: Vec2::splat(50.0),
