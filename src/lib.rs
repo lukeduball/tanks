@@ -9,7 +9,7 @@ use xenofrost::core::render_engine::gui::{ChildLayout, FlexDirection, GuiAlign, 
 use xenofrost::core::render_engine::mesh::{Mesh, create_atlas_quad_mesh};
 use xenofrost::core::render_engine::pipeline::{InstanceAtlas, InstanceDebugLine, create_atlas_pipeline2d, create_color_bind_group_layout, create_debug_lines_pipeline2d, create_screen_size_bind_group_layout};
 use xenofrost::core::render_engine::render_camera::{RenderCamera, create_camera_bind_group_layout};
-use xenofrost::core::render_engine::texture::{Texture, TextureAtlasUtil, TextureCoordUtil, create_texture_bind_group, create_texture_bind_group_layout};
+use xenofrost::core::render_engine::texture::{Texture, TextureAtlasUtil, TextureCoordUtil, TextureId, create_texture_bind_group, create_texture_bind_group_layout};
 use xenofrost::core::render_engine::wgpu::BufferUsages;
 use xenofrost::core::render_engine::{DrawMesh, bytemuck, wgpu};
 use xenofrost::core::render_engine::{RenderEngine, create_command_encoder};
@@ -55,7 +55,7 @@ struct TanksRenderData {
     render_camera: RenderCamera,
     color_bind_group_layout: wgpu::BindGroupLayout,
     debug_lines_pipeline: wgpu::RenderPipeline,
-    tanks_texture_atlas_bind_group: wgpu::BindGroup,
+    tanks_texture_atlas_id: TextureId,
     tank_texture_atlas_util: TextureAtlasUtil,
     texture_atlas_util: TextureCoordUtil,
     atlas_instances: VecBuffer<InstanceAtlas>,
@@ -103,7 +103,7 @@ pub fn run() {
     app.run();
 }
 
-fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (TanksWorldData, TanksRenderData) {
+fn startup(input_manager: &mut InputManager, render_engine: &mut RenderEngine) -> (TanksWorldData, TanksRenderData) {
     input_manager.register_key_binding("up", KeyCode::KeyW);
     input_manager.register_key_binding("down", KeyCode::KeyS);
     input_manager.register_key_binding("left", KeyCode::KeyA);
@@ -144,19 +144,21 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                 }
             ],
         });
+    
+    let tanks_texture_atlas_id = render_engine.register_texture(create_texture_bind_group(
+        &render_engine.device, 
+        "Tanks Texture Atlas Bind Group", 
+        &texture_bind_group_layout, 
+        &tanks_texture_atlas.view, 
+        &tanks_texture_atlas.sampler
+    ));
 
     let mut tanks_render_data = TanksRenderData { 
         atlas_quad_mesh: create_atlas_quad_mesh(&render_engine.device), 
         atlas_pipeline: create_atlas_pipeline2d(&render_engine.device, &render_engine.config, &camera_bind_group_layout, &texture_bind_group_layout), 
         color_bind_group_layout,
         debug_lines_pipeline,  
-        tanks_texture_atlas_bind_group: create_texture_bind_group(
-            &render_engine.device, 
-            "Tanks Texture Atlas Bind Group", 
-            &texture_bind_group_layout, 
-            &tanks_texture_atlas.view, 
-            &tanks_texture_atlas.sampler
-        ),
+        tanks_texture_atlas_id,
         tank_texture_atlas_util,
         texture_atlas_util: TextureCoordUtil::new(tanks_texture_atlas.width, tanks_texture_atlas.height),
         render_camera: RenderCamera::new(&render_engine.device, &camera_bind_group_layout, "Primary Camera"),
@@ -886,7 +888,7 @@ fn render(tanks_render_data: &TanksRenderData, render_engine: &RenderEngine) -> 
     let mut encoder = create_command_encoder(&render_engine.device, "Command Encoder");
     let (mut primary_render_pass, output) = render_engine.render_frame_setup(&mut encoder)?;
 
-    render_atlas_objects(tanks_render_data, &mut primary_render_pass);
+    render_atlas_objects(tanks_render_data, &mut primary_render_pass, render_engine);
     render_debug_lines(tanks_render_data, &mut primary_render_pass);
     tanks_render_data.gui_renderer.render(&mut primary_render_pass, &tanks_render_data.screen_size_bind_group);
 
@@ -895,10 +897,10 @@ fn render(tanks_render_data: &TanksRenderData, render_engine: &RenderEngine) -> 
     Ok(())
 }
 
-fn render_atlas_objects<'a: 'b, 'b>(tanks_render_data: &'a TanksRenderData, primary_render_pass: &'b mut wgpu::RenderPass<'a>) {
+fn render_atlas_objects<'a: 'b, 'b>(tanks_render_data: &'a TanksRenderData, primary_render_pass: &'b mut wgpu::RenderPass<'a>, render_engine: &RenderEngine) {
     primary_render_pass.set_pipeline(&tanks_render_data.atlas_pipeline);
     primary_render_pass.set_vertex_buffer(1, tanks_render_data.atlas_instances.get_buffer().slice(..));
-    primary_render_pass.set_bind_group(1, &tanks_render_data.tanks_texture_atlas_bind_group, &[]);
+    primary_render_pass.set_bind_group(1, render_engine.get_texture_bind_group(tanks_render_data.tanks_texture_atlas_id), &[]);
     primary_render_pass.draw_mesh_instanced(&tanks_render_data.atlas_quad_mesh, 0..tanks_render_data.atlas_instances.len() as u32, &tanks_render_data.render_camera.camera_bind_group);
 }
 
