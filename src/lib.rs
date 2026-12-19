@@ -181,46 +181,11 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
 
     let mut gui_manager = GuiManager::new();
 
+    let (open_sans_sdf_font_spec, open_sans_sdf_texture) = get_font_from_defaults(DefaultFonts::OpenSansSDF, &render_engine.device, &render_engine.queue);
+    let open_sans_sdf_texture_id = register_font(open_sans_sdf_font_spec, open_sans_sdf_texture, &mut gui_manager.gui_context, &mut tanks_render_data.gui_renderer, &render_engine.device, &texture_bind_group_layout);
+
     let (open_sans_font_spec, open_sans_texture) = get_font_from_defaults(DefaultFonts::OpenSansSDF, &render_engine.device, &render_engine.queue);
     let open_sans_texture_id = register_font(open_sans_font_spec, open_sans_texture, &mut gui_manager.gui_context, &mut tanks_render_data.gui_renderer, &render_engine.device, &texture_bind_group_layout);
-
-
-    let hello_world_text = gui_manager.gui_context.nodes.insert(GuiNode { 
-        parent: None, 
-        children: Vec::new(), 
-        layout_attributes: GuiLayoutAttributes { 
-            position_mode: GuiPositionMode::Anchored { 
-                anchor_left: 0.0,
-                anchor_top: 0.5,
-                anchor_right: 0.0,
-                anchor_bottom: 0.5,
-                anchor_offset_left: 10.0,
-                anchor_offset_top: 0.0,
-                anchor_offset_right: 500.0,
-                anchor_offset_bottom: 100.0
-            },
-            child_layout: None,
-            min_size: Vec2::splat(10.0),
-            max_size: Vec2::splat(500.0),
-            padding: Default::default()
-        },
-        style_attributes: GuiStyleAttributes {
-            fill_color: Vec4::new(0.0, 0.0, 0.0, 1.0),
-            border_color: Default::default(),
-            corner_radii: Default::default(),
-            border_width: Default::default(),
-        },
-        widget_type: Widget::Label(LabelProperties {
-            text: String::from("Hello World!"),
-            font_id: open_sans_texture_id.0,
-            font_size: 8.0,
-            align_x: TextAlign::Start,
-            align_y: TextAlign::Start,
-        }), 
-        measure_arrange_dirty: true 
-    });
-
-    gui_manager.gui_trees.create_tree(hello_world_text);
 
     let red_rect = gui_manager.gui_context.nodes.insert(GuiNode {
         parent: None,
@@ -332,12 +297,18 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                     padding: Default::default()
                                 },
                                 style_attributes: GuiStyleAttributes {
-                                    fill_color: Vec4::new(1.0, 1.0, 0.0, 1.0),
+                                    fill_color: Vec4::new(1.0, 1.0, 1.0, 1.0),
                                     border_color: Default::default(),
                                     corner_radii: Default::default(),
                                     border_width: Default::default(),
                                 },
-                                widget_type: Widget::Container,
+                                widget_type: Widget::Label(LabelProperties {
+                                    text: String::from("Hello World!"),
+                                    font_id: open_sans_texture_id,
+                                    font_size: 8.0,
+                                    align_x: TextAlign::Center,
+                                    align_y: TextAlign::Center,
+                                }),
                                 measure_arrange_dirty: true
                             }),
                             gui_manager.gui_context.nodes.insert(GuiNode {
@@ -351,12 +322,18 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
                                     padding: Default::default()
                                 },
                                 style_attributes: GuiStyleAttributes {
-                                    fill_color: Vec4::new(0.0, 1.0, 1.0, 1.0),
+                                    fill_color: Vec4::new(1.0, 1.0, 1.0, 1.0),
                                     border_color: Default::default(),
                                     corner_radii: Default::default(),
                                     border_width: Default::default(),
                                 },
-                                widget_type: Widget::Container,
+                                widget_type: Widget::Label(LabelProperties {
+                                    text: String::from("Hello World!"),
+                                    font_id: open_sans_sdf_texture_id,
+                                    font_size: 8.0,
+                                    align_x: TextAlign::End,
+                                    align_y: TextAlign::End,
+                                }),
                                 measure_arrange_dirty: true
                             }),
                             gui_manager.gui_context.nodes.insert(GuiNode {
@@ -382,7 +359,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &RenderEngine) -> (T
 
     gui_manager.gui_context.nodes.get_mut(vbox_root).unwrap().children.extend(vbox_children);
 
-    //gui_manager.gui_trees.create_tree(vbox_root);
+    gui_manager.gui_trees.create_tree(vbox_root);
 
     let hbox_root = gui_manager.gui_context.nodes.insert(GuiNode {
         parent: None,
@@ -748,6 +725,7 @@ fn resize_event(tanks_world_data: &mut TanksWorldData, tanks_render_data: &mut T
         
     let screen_size_content = Vec4::new(render_engine.window_logical_width, render_engine.window_logical_height, 0.0, 0.0);
     tanks_render_data.screen_size_buffer.update_buffer_data(&render_engine.device, &render_engine.queue, bytemuck::cast_slice(&screen_size_content.to_array()));
+    tanks_render_data.gui_renderer.screen_resized = true;
 }
 
 fn prepare(tanks_world_data: &mut TanksWorldData, tanks_render_data: &mut TanksRenderData, render_engine: &RenderEngine) {
