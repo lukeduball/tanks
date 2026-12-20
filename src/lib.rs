@@ -5,7 +5,7 @@ use xenofrost::core::input_manager::{InputManager, KeyCode};
 use xenofrost::core::math::bounding2d::Polygon2d;
 use xenofrost::core::render_engine::buffer::{Buffer, VecBuffer};
 use xenofrost::core::render_engine::gui::font_renderer::{DefaultFonts, get_font_from_defaults, register_font};
-use xenofrost::core::render_engine::gui::{ChildLayout, FlexDirection, GuiAlign, GuiEdges, GuiLayoutAttributes, GuiManager, GuiNode, GuiPositionMode, GuiRenderer, GuiStyleAttributes, LabelProperties, TextAlign, Widget};
+use xenofrost::core::render_engine::gui::{ChildLayout, FlexDirection, GuiAlign, GuiEdges, GuiLayoutAttributes, GuiManager, GuiNode, GuiPositionMode, GuiRenderer, GuiStyleAttributes, ImageFit, ImageProperties, LabelProperties, TextAlign, Widget};
 use xenofrost::core::render_engine::mesh::{Mesh, create_atlas_quad_mesh};
 use xenofrost::core::render_engine::pipeline::{InstanceAtlas, InstanceDebugLine, create_atlas_pipeline2d, create_color_bind_group_layout, create_debug_lines_pipeline2d, create_screen_size_bind_group_layout};
 use xenofrost::core::render_engine::render_camera::{RenderCamera, create_camera_bind_group_layout};
@@ -349,12 +349,19 @@ fn startup(input_manager: &mut InputManager, render_engine: &mut RenderEngine) -
                                     padding: Default::default()
                                 },
                                 style_attributes: GuiStyleAttributes {
-                                    fill_color: Vec4::new(1.0, 0.0, 1.0, 1.0),
+                                    fill_color: Vec4::new(1.0, 1.0, 1.0, 1.0),
                                     border_color: Default::default(),
                                     corner_radii: Default::default(),
                                     border_width: Default::default(),
                                 },
-                                widget_type: Widget::Container,
+                                widget_type: Widget::Image(ImageProperties {
+                                    texture_id: tanks_texture_atlas_id,
+                                    uv_bounds: Vec4::new(0.0, 0.0, 0.0625, 0.0625),
+                                    image_fit: ImageFit::Stretch,
+                                    source_size: Vec2::new(25.0, 25.0),
+                                    mirror_x: false,
+                                    mirror_y: false,
+                                }),
                                 measure_arrange_dirty: true
                             })
                         ];
@@ -890,7 +897,7 @@ fn render(tanks_render_data: &TanksRenderData, render_engine: &RenderEngine) -> 
 
     render_atlas_objects(tanks_render_data, &mut primary_render_pass, render_engine);
     render_debug_lines(tanks_render_data, &mut primary_render_pass);
-    tanks_render_data.gui_renderer.render(&mut primary_render_pass, &tanks_render_data.screen_size_bind_group);
+    tanks_render_data.gui_renderer.render(&mut primary_render_pass, &tanks_render_data.screen_size_bind_group, render_engine);
 
     drop(primary_render_pass);
     render_engine.render_frame_present(output, encoder);
