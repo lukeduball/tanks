@@ -5,7 +5,7 @@ use xenofrost::core::input_manager::{InputManager, KeyCode};
 use xenofrost::core::math::bounding2d::Polygon2d;
 use xenofrost::core::render_engine::buffer::{Buffer, VecBuffer};
 use xenofrost::core::render_engine::gui::font_renderer::{DefaultFonts, get_font_from_defaults, register_font};
-use xenofrost::core::render_engine::gui::{ChildLayout, FlexDirection, GuiAlign, GuiEdges, GuiLayoutAttributes, GuiManager, GuiNode, GuiPositionMode, GuiRenderer, GuiStyleAttributes, ImageFit, ImageProperties, LabelProperties, TextAlign, Widget};
+use xenofrost::core::render_engine::gui::{ChildLayout, FlexDirection, GuiAlign, GuiEdges, GuiLayoutAttributes, GuiManager, GuiNode, GuiPositionMode, GuiRenderer, GuiStyleAttributes, HitType, ImageFit, ImageProperties, LabelProperties, TextAlign, Widget};
 use xenofrost::core::render_engine::mesh::{Mesh, create_atlas_quad_mesh};
 use xenofrost::core::render_engine::pipeline::{InstanceAtlas, InstanceDebugLine, create_atlas_pipeline2d, create_color_bind_group_layout, create_debug_lines_pipeline2d, create_screen_size_bind_group_layout};
 use xenofrost::core::render_engine::render_camera::{RenderCamera, create_camera_bind_group_layout};
@@ -181,7 +181,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &mut RenderEngine) -
         232.0)
     );
 
-    let mut gui_manager = GuiManager::new();
+    let mut gui_manager = GuiManager::new(Vec2::new(render_engine.window_logical_width, render_engine.window_logical_height));
 
     let (open_sans_sdf_font_spec, open_sans_sdf_texture) = get_font_from_defaults(DefaultFonts::OpenSansSDF, &render_engine.device, &render_engine.queue);
     let open_sans_sdf_texture_id = register_font(open_sans_sdf_font_spec, open_sans_sdf_texture, &mut gui_manager.gui_context, &mut tanks_render_data.gui_renderer, &render_engine.device, &texture_bind_group_layout);
@@ -215,6 +215,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &mut RenderEngine) -
             border_width: Default::default(),
         },
         widget_type: Widget::Container,
+        hit_type: HitType::Consume,
         measure_arrange_dirty: true
     });
 
@@ -246,6 +247,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &mut RenderEngine) -
             border_width: Default::default(),
         },
         widget_type: Widget::Container,
+        hit_type: HitType::Consume,
         measure_arrange_dirty: true
     });
 
@@ -285,6 +287,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &mut RenderEngine) -
             border_width: Default::default(),
         },
         widget_type: Widget::Container,
+        hit_type: HitType::Consume,
         measure_arrange_dirty: true
     });
 
@@ -311,6 +314,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &mut RenderEngine) -
                                     align_x: TextAlign::Center,
                                     align_y: TextAlign::Center,
                                 }),
+                                hit_type: HitType::Consume,
                                 measure_arrange_dirty: true
                             }),
                             gui_manager.gui_context.nodes.insert(GuiNode {
@@ -336,6 +340,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &mut RenderEngine) -
                                     align_x: TextAlign::End,
                                     align_y: TextAlign::End,
                                 }),
+                                hit_type: HitType::Consume,
                                 measure_arrange_dirty: true
                             }),
                             gui_manager.gui_context.nodes.insert(GuiNode {
@@ -362,6 +367,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &mut RenderEngine) -
                                     mirror_x: false,
                                     mirror_y: false,
                                 }),
+                                hit_type: HitType::Consume,
                                 measure_arrange_dirty: true
                             })
                         ];
@@ -399,6 +405,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &mut RenderEngine) -
             border_width: Default::default(),
         },
         widget_type: Widget::Container,
+        hit_type: HitType::Consume,
         measure_arrange_dirty: true
     });
 
@@ -419,6 +426,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &mut RenderEngine) -
                                     border_width: Default::default(),
                                 },
                                 widget_type: Widget::Container,
+                                hit_type: HitType::Consume,
                                 measure_arrange_dirty: true
                             }),
                             gui_manager.gui_context.nodes.insert(GuiNode {
@@ -438,6 +446,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &mut RenderEngine) -
                                     border_width: Default::default(),
                                 },
                                 widget_type: Widget::Container,
+                                hit_type: HitType::Consume,
                                 measure_arrange_dirty: true
                             }),
                             gui_manager.gui_context.nodes.insert(GuiNode {
@@ -457,6 +466,7 @@ fn startup(input_manager: &mut InputManager, render_engine: &mut RenderEngine) -
                                     border_width: 5.0,
                                 },
                                 widget_type: Widget::Container,
+                                hit_type: HitType::Consume,
                                 measure_arrange_dirty: true
                             })
                         ];
@@ -504,7 +514,7 @@ fn update(tanks_world_data: &mut TanksWorldData, input_manager: &InputManager) {
     update_collision_tank_bullet(tanks_world_data);
     update_world_border_collisions(tanks_world_data);
     update_explosion_animations(tanks_world_data);
-    tanks_world_data.gui_manager.update();
+    tanks_world_data.gui_manager.update(input_manager);
 }
 
 fn update_player_tank_controller(tanks_world_data: &mut TanksWorldData, input_manager: &InputManager) {
@@ -731,10 +741,10 @@ fn update_explosion_animations(tanks_world_data: &mut TanksWorldData) {
 fn resize_event(tanks_world_data: &mut TanksWorldData, tanks_render_data: &mut TanksRenderData, render_engine: &RenderEngine) {
     tanks_world_data.window_size = IVec2::new(render_engine.window_width as i32, render_engine.window_height as i32);
     tanks_world_data.camera.update_aspect_ratio(render_engine.aspect_ratio);
+    tanks_world_data.gui_manager.update_window_size_on_resize(Vec2::new(render_engine.window_logical_width, render_engine.window_logical_height));
         
     let screen_size_content = Vec4::new(render_engine.window_logical_width, render_engine.window_logical_height, 0.0, 0.0);
     tanks_render_data.screen_size_buffer.update_buffer_data(&render_engine.device, &render_engine.queue, bytemuck::cast_slice(&screen_size_content.to_array()));
-    tanks_render_data.gui_renderer.screen_resized = true;
 }
 
 fn prepare(tanks_world_data: &mut TanksWorldData, tanks_render_data: &mut TanksRenderData, render_engine: &RenderEngine) {
