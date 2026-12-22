@@ -400,6 +400,13 @@ fn startup(
         measure_arrange_dirty: true,
     });
 
+    gui_manager.gui_context.event_handler_callback.insert(
+        red_rect,
+        Box::new(|event, node_id, nodes, secondary_maps| {
+            println!("Callback on node!");
+        }),
+    );
+
     gui_manager.gui_trees.create_tree(red_rect);
 
     let blue_rect = gui_manager.gui_context.nodes.insert(GuiNode {
