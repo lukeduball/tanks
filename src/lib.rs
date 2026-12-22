@@ -11,8 +11,8 @@ use xenofrost::core::render_engine::gui::font_renderer::{
     DefaultFonts, get_font_from_defaults, register_font,
 };
 use xenofrost::core::render_engine::gui::{
-    ChildLayout, FlexDirection, GuiAlign, GuiEdges, GuiLayoutAttributes, GuiManager, GuiNode,
-    GuiPositionMode, GuiRenderer, GuiStyleAttributes, HitType, ImageFit, ImageProperties,
+    ChildLayout, FlexDirection, GuiAlign, GuiEdges, GuiEvent, GuiLayoutAttributes, GuiManager,
+    GuiNode, GuiPositionMode, GuiRenderer, GuiStyleAttributes, HitType, ImageFit, ImageProperties,
     LabelProperties, TextAlign, Widget,
 };
 use xenofrost::core::render_engine::mesh::{Mesh, create_atlas_quad_mesh};
@@ -402,8 +402,18 @@ fn startup(
 
     gui_manager.gui_context.event_handler_callback.insert(
         red_rect,
-        Box::new(|event, node_id, nodes, secondary_maps| {
-            println!("Callback on node!");
+        Box::new(|event, node_id, nodes, secondary_maps| match event {
+            GuiEvent::HoverEnter => println!("Hover Enter"),
+            GuiEvent::HoverExit => println!("Hover Exit"),
+            GuiEvent::MouseClick { mouse_button } => println!("Mouse Click"),
+            GuiEvent::MouseDown {
+                logical_mouse_coordinates,
+                mouse_button,
+            } => println!("Mouse Down"),
+            GuiEvent::MouseRelease {
+                logical_mouse_coordinates,
+                mouse_button,
+            } => println!("Mouse Up"),
         }),
     );
 
